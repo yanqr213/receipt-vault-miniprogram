@@ -1,0 +1,22 @@
+{
+  "name": "receipt-vault-miniprogram",
+  "version": "0.1.0",
+  "description": "A local-first WeChat mini program and browser preview for receipt and reimbursement management.",
+  "main": "common/receiptCore.js",
+  "scripts": {
+    "test": "node --test",
+    "check": "node --check common/receiptCore.js && node --check browser-preview/app.js && node --check pages/index/index.js && node --check app.js && node --check tests/smoke.test.js"
+  },
+  "keywords": [
+    "wechat-miniprogram",
+    "personal-finance",
+    "receipts",
+    "reimbursement",
+    "local-first"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  }
+}

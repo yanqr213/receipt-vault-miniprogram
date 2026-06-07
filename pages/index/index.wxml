@@ -1,0 +1,103 @@
+<view class="shell">
+  <view class="topbar">
+    <view>
+      <text class="title">收据 Vault</text>
+      <text class="subtitle">本地收据与报销资料管理</text>
+    </view>
+    <button class="ghost" bindtap="resetSample">示例</button>
+  </view>
+
+  <view class="metrics">
+    <view class="metric">
+      <text class="metric-label">当前筛选</text>
+      <text class="metric-value">¥{{dashboard.totalText}}</text>
+      <text class="metric-note">{{dashboard.count}} 张收据</text>
+    </view>
+    <view class="metric accent">
+      <text class="metric-label">报销包</text>
+      <text class="metric-value">¥{{dashboard.reimbursementTotalText}}</text>
+      <text class="metric-note">{{dashboard.reimbursementCount}} 条待整理</text>
+    </view>
+  </view>
+
+  <view class="panel form-panel">
+    <view class="panel-title">{{formTitle}}</view>
+    <input class="field" placeholder="商户，例如 高铁票 / 酒店 / 文具店" value="{{form.merchant}}" data-key="merchant" bindinput="bindForm" />
+    <view class="form-grid">
+      <input class="field" type="digit" placeholder="金额" value="{{form.amount}}" data-key="amount" bindinput="bindForm" />
+      <picker mode="date" value="{{form.date}}" bindchange="bindDate">
+        <view class="field picker-field">{{form.date}}</view>
+      </picker>
+    </view>
+    <view class="form-grid">
+      <picker range="{{state.categories}}" bindchange="bindCategory">
+        <view class="field picker-field">{{form.category}}</view>
+      </picker>
+      <picker range="{{state.projects}}" bindchange="bindProject">
+        <view class="field picker-field">{{form.project}}</view>
+      </picker>
+    </view>
+    <input class="field" placeholder="标签，用空格或逗号分隔，例如 差旅 报销" value="{{form.tagsText}}" data-key="tagsText" bindinput="bindForm" />
+    <textarea class="field textarea" placeholder="备注，例如 发票号码、同行人、用途" value="{{form.note}}" data-key="note" bindinput="bindForm" />
+    <view class="switch-row">
+      <text>加入报销包</text>
+      <switch checked="{{form.reimbursable}}" bindchange="bindSwitch" color="#1f7a68" />
+    </view>
+    <view class="actions">
+      <button class="primary" bindtap="saveReceipt">{{saveButtonText}}</button>
+      <button wx:if="{{editingId}}" class="ghost" bindtap="clearEdit">取消</button>
+    </view>
+  </view>
+
+  <view class="panel filters">
+    <view class="panel-title">筛选与导出</view>
+    <input class="field" placeholder="搜索商户、项目、备注或标签" value="{{state.searchText}}" bindinput="bindSearch" />
+    <view class="form-grid">
+      <input class="field" placeholder="标签筛选，例如 报销 差旅" value="{{selectedTagsText}}" bindinput="bindSelectedTags" />
+      <input class="field" placeholder="月份 YYYY-MM" value="{{selectedMonth}}" bindinput="bindMonth" />
+    </view>
+    <input class="field" placeholder="项目筛选，输入 全部项目 可清空" value="{{activeProjectText}}" bindconfirm="bindActiveProject" />
+    <button class="secondary" bindtap="copyCsv">复制当前 CSV</button>
+    <textarea class="csv-box" value="{{csvText}}" disabled></textarea>
+  </view>
+
+  <view class="panel">
+    <view class="panel-title">月度汇总</view>
+    <view wx:for="{{dashboard.months}}" wx:key="month" class="summary-row">
+      <text>{{item.month}}</text>
+      <text>{{item.count}} 张</text>
+      <text>¥{{item.totalText}}</text>
+    </view>
+    <view wx:if="{{!dashboard.hasMonths}}" class="empty">暂无汇总</view>
+  </view>
+
+  <view class="panel">
+    <view class="panel-title">报销包清单</view>
+    <view wx:for="{{dashboard.reimbursementItems}}" wx:key="id" class="receipt-row compact">
+      <view>
+        <text class="receipt-title">{{item.merchant}}</text>
+        <text class="receipt-meta">{{item.date}} · {{item.category}} · {{item.project}}</text>
+      </view>
+      <text class="amount">¥{{item.amountText}}</text>
+    </view>
+    <view wx:if="{{!dashboard.hasReimbursementItems}}" class="empty">暂无可报销条目</view>
+  </view>
+
+  <view class="panel">
+    <view class="panel-title">收据列表</view>
+    <view wx:for="{{dashboard.receipts}}" wx:key="id" class="receipt-row">
+      <view class="receipt-main">
+        <text class="receipt-title">{{item.merchant}}</text>
+        <text class="receipt-meta">{{item.date}} · {{item.category}} · {{item.project}}</text>
+        <text class="receipt-tags">{{item.tagsText}}</text>
+        <text class="receipt-note">{{item.note}}</text>
+      </view>
+      <view class="receipt-side">
+        <text class="amount">¥{{item.amountText}}</text>
+        <button class="mini" data-id="{{item.id}}" bindtap="editReceipt">编辑</button>
+        <button class="mini danger" data-id="{{item.id}}" bindtap="deleteReceipt">删除</button>
+      </view>
+    </view>
+    <view wx:if="{{!dashboard.hasReceipts}}" class="empty">没有匹配的收据</view>
+  </view>
+</view>

@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run tests
+        run: npm test
+
+      - name: Syntax check
+        run: |
+          node --check common/receiptCore.js
+          node --check browser-preview/app.js
+          node --check pages/index/index.js
+          node --check app.js
+          node --check tests/smoke.test.js

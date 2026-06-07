@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Receipt Vault Preview</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231f7a68'/%3E%3Cpath d='M18 14h28v36l-5-4-5 4-5-4-5 4-5-4-3 2V14Z' fill='white'/%3E%3Cpath d='M24 25h16M24 33h12' stroke='%231f7a68' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E">
+    <link rel="stylesheet" href="./styles.css">
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div>
+          <h1>收据 Vault</h1>
+          <p>本地收据、报销资料与 CSV 导出工具</p>
+        </div>
+        <button id="resetSample" class="icon-button" type="button" title="恢复示例数据" aria-label="恢复示例数据">↺</button>
+      </header>
+
+      <section class="metrics" aria-label="概览">
+        <article class="metric">
+          <span>当前筛选</span>
+          <strong id="totalAmount">¥0.00</strong>
+          <small id="receiptCount">0 张收据</small>
+        </article>
+        <article class="metric reimbursement">
+          <span>报销包</span>
+          <strong id="reimbursementTotal">¥0.00</strong>
+          <small id="reimbursementCount">0 条待整理</small>
+        </article>
+        <article class="metric">
+          <span>可用标签</span>
+          <strong id="tagCount">0</strong>
+          <small id="tagList">暂无标签</small>
+        </article>
+      </section>
+
+      <section class="workspace">
+        <form id="receiptForm" class="panel form-panel">
+          <div class="panel-heading">
+            <h2 id="formTitle">新增收据</h2>
+            <button id="cancelEdit" class="text-button hidden" type="button">取消编辑</button>
+          </div>
+          <label>
+            <span>商户</span>
+            <input name="merchant" required placeholder="例如 高铁票 / 酒店 / 文具店">
+          </label>
+          <div class="field-grid">
+            <label>
+              <span>金额</span>
+              <input name="amount" required type="number" min="0.01" step="0.01" placeholder="0.00">
+            </label>
+            <label>
+              <span>日期</span>
+              <input name="date" required type="date">
+            </label>
+          </div>
+          <div class="field-grid">
+            <label>
+              <span>类别</span>
+              <select name="category" id="categorySelect"></select>
+            </label>
+            <label>
+              <span>项目</span>
+              <select name="project" id="projectSelect"></select>
+            </label>
+          </div>
+          <label>
+            <span>标签</span>
+            <input name="tagsText" placeholder="用空格或逗号分隔，例如 差旅 报销">
+          </label>
+          <label>
+            <span>备注</span>
+            <textarea name="note" placeholder="发票号码、同行人、用途"></textarea>
+          </label>
+          <label class="check-row">
+            <input name="reimbursable" type="checkbox">
+            <span>加入报销包</span>
+          </label>
+          <button class="primary" type="submit">保存收据</button>
+        </form>
+
+        <aside class="panel tools-panel">
+          <h2>筛选与导出</h2>
+          <label>
+            <span>搜索</span>
+            <input id="searchText" placeholder="商户、项目、备注或标签">
+          </label>
+          <label>
+            <span>标签筛选</span>
+            <input id="selectedTags" placeholder="例如 报销 差旅">
+          </label>
+          <div class="field-grid">
+            <label>
+              <span>月份</span>
+              <input id="monthFilter" type="month">
+            </label>
+            <label>
+              <span>项目</span>
+              <select id="projectFilter"></select>
+            </label>
+          </div>
+          <button id="copyCsv" class="secondary" type="button">复制当前 CSV</button>
+          <textarea id="csvOutput" class="csv-output" readonly aria-label="CSV 导出文本"></textarea>
+        </aside>
+      </section>
+
+      <section class="content-grid">
+        <section class="panel">
+          <h2>月度汇总</h2>
+          <div id="monthSummary" class="summary-list"></div>
+        </section>
+        <section class="panel">
+          <h2>分类汇总</h2>
+          <div id="categorySummary" class="summary-list"></div>
+        </section>
+      </section>
+
+      <section class="content-grid">
+        <section class="panel">
+          <h2>报销包清单</h2>
+          <div id="reimbursementList" class="receipt-list"></div>
+        </section>
+        <section class="panel">
+          <h2>收据列表</h2>
+          <div id="receiptList" class="receipt-list"></div>
+        </section>
+      </section>
+    </main>
+
+    <template id="receiptTemplate">
+      <article class="receipt-card">
+        <div>
+          <strong data-field="merchant"></strong>
+          <span data-field="meta"></span>
+          <small data-field="tags"></small>
+          <p data-field="note"></p>
+        </div>
+        <div class="receipt-actions">
+          <b data-field="amount"></b>
+          <button data-action="edit" type="button">编辑</button>
+          <button data-action="delete" class="danger" type="button">删除</button>
+        </div>
+      </article>
+    </template>
+
+    <script src="../common/receiptCore.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
